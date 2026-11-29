@@ -1,11 +1,11 @@
 ---
 title: "Cecilia Padilla-Iglesias"
 sortby: "Padilla-Iglesias Cecilia"
-subtitle: "Postdoc - Hunter-gatherer population dynamics"
+subtitle: "Co-supervised PhD student, then Postdoc - Hunter-gatherer population dynamics"
 image: cecilia_padilla.jpg # this should be a square image 500px by 500px (or possibly 250px by 250px???)
 toc: false
 gscholar_id: "bQ8MC9AAAAAJ"
-group_start: "2024"
+group_start: "2021"
 papers_name: "C Padilla-Iglesias" # if you have multiple names in papers, separated them by semicolon
 destination: "Junior Group Leader, University of Tübingen, Germany"
 #resources: 

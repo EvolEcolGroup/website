@@ -79,7 +79,7 @@
   papers_end: "2022"
   
 - title: "Liisa Loog"
-  subtitle: "Visiting PhD Student"
+  subtitle: "PhD student"
   sortby: "Loog Liisa"
   destination: "Postdoc at Manchester University, UK"
   papers_name: "L Loog"
@@ -91,8 +91,9 @@
   papers_name: "PM Delser"
 
 - title: "Eleanor Miller"
-  subtitle: "Postdoc"
+  subtitle: "PhD student, then Postdoc"
   sortby: "Miller Eleanor"
+  group_start: "2016"
   destination: "Senior Data Manager at Imperial College London, UK"
   papers_name: "EF Miller"
 
