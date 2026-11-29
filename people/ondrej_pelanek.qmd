@@ -3,7 +3,8 @@ title: "Ondrej Pelanek"
 sortby: "Pelanek Ondrej"
 subtitle: "PhD student - A genomic view of African biodiversity"
 image: ondrej_pelanek.jpg # this should be a square image 500px by 500px (or possibly 250px by 250px???)
-started: "2024"
+group_start: "2024"
+papers_name: "O Pelanek"
 toc: false
 #resources: 
 #  - "NAME_SURNAME_cv.pdf" #optional, if you want to share your CV

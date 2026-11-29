@@ -1,9 +1,9 @@
 ---
 title: "Eirlys Tysall"
 sortby: "Tysall Eirlys"
-subtitle: "Postdoc - The distribution of the Mediterranean mussel"
+subtitle: "PhD student, then Postdoc - The distribution of the Mediterranean mussel"
 image: eirlys_tysall.jpg # this should be a square image 500px by 500px (or possibly 250px by 250px???)
-started: "2021"
+group_start: "2020"
 papers_name: "EE Tysall" # if you have multiple names in papers, separated them by semicolon
 toc: false
 destination: "Lecturer, The school of Field Studies, Panama"

@@ -79,7 +79,7 @@
   papers_end: "2022"
   
 - title: "Liisa Loog"
-  subtitle: "Visiting PhD Student"
+  subtitle: "PhD student"
   sortby: "Loog Liisa"
   destination: "Postdoc at Manchester University, UK"
   papers_name: "L Loog"
@@ -91,8 +91,9 @@
   papers_name: "PM Delser"
 
 - title: "Eleanor Miller"
-  subtitle: "Postdoc"
+  subtitle: "PhD student, then Postdoc"
   sortby: "Miller Eleanor"
+  group_start: "2016"
   destination: "Senior Data Manager at Imperial College London, UK"
   papers_name: "EF Miller"
 
@@ -140,8 +141,9 @@
   papers_name: "V Warmuth"
   
 - title: "Cat Horswill"
-  subtitle: "PhD student"
+  subtitle: "Visiting Postdoc"
   sortby: "Horswill Cat"
+  group_start: "2018"
   destination: "Research Fellow at University College London, UK"
   papers_name: "C Horswill"
 
@@ -317,6 +319,21 @@
   sortby: "Kahn Ming"
   group_start: "2022"
   papers_name: "TM Khan"
+
+- title: "Nile Stephenson"
+  subtitle: "PhD student (cosupervised with the Deep Time Group)"
+  destination: "Junior Research Fellow in Cambridge, UK"
+  sortby: "Stephenson Nile"
+  group_start: "2021"
+  papers_name: "NP Stephenson"
+
+- title: "Shujie Chang"
+  subtitle: "Master student (cosupervised)"
+  destination: ""
+  sortby: "Chang Shujie"
+  group_start: "2024"
+  papers_end: "2026"
+  papers_name: "S Chang"
 
 # - title: "Name Surname"
 #  subtitle: "Postdoc"
