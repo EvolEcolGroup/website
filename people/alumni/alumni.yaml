@@ -141,8 +141,9 @@
   papers_name: "V Warmuth"
   
 - title: "Cat Horswill"
-  subtitle: "PhD student"
+  subtitle: "Visiting Postdoc"
   sortby: "Horswill Cat"
+  group_start: "2018"
   destination: "Research Fellow at University College London, UK"
   papers_name: "C Horswill"
 
