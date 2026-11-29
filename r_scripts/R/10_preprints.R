@@ -540,6 +540,9 @@ find_published_version <- function(p, mailto = NULL, cache = NULL,
 #' @param record_checks If `TRUE`, cache results in the bib: the Crossref type
 #'   of DOIs looked up in the sweep (`orcidsync-type`) and the date of the last
 #'   remote check on preprints still unpublished (`orcidsync-checked`).
+#'   Whatever its value, the DOI of a preprint that is replaced or removed is
+#'   recorded in the published entry (`orcidsync-preprint`), so that
+#'   [find_new_records()] does not add the preprint back from ORCID.
 #' @param backup_dir Folder for the backup copy (default: next to the bib file).
 #' @param dry_run If `TRUE`, report what would change without touching anything.
 #' @param backup If `FALSE`, no backup is made here and nothing is restored on
@@ -688,7 +691,8 @@ replace_published_preprints <- function(bib_path, mailto = NULL, keep_key = TRUE
           new_key <- if (keep_key) k else
             make_cite_key(rec$first_family, rec$year, rec$title, setdiff(used_keys, k))
           used_keys <- c(used_keys, new_key)
-          replacements[[k]] <- format_bibtex_entry(new_key, rec$bibtype, rec$fields)
+          replacements[[k]] <- add_preprint_doi(
+            format_bibtex_entry(new_key, rec$bibtype, rec$fields), p$preprint_doi)
           added[[pv$doi]]   <- new_key
           row$action  <- "replace"
           row$new_key <- new_key
@@ -709,6 +713,26 @@ replace_published_preprints <- function(bib_path, mailto = NULL, keep_key = TRUE
 
   remove_keys <- plan$key[plan$action == "remove"]
 
+  # ---- Record removed preprints' DOIs in the entry that now holds the work ---
+  # (replacements already carry theirs), so that step 3 of
+  # update_bib_from_orcid() does not add them back from ORCID
+  superseded <- list()           # key of the published entry -> entry text
+  rm_rows <- plan[plan$action == "remove" & !is.na(plan$preprint_doi), ]
+  for (j in seq_len(nrow(rm_rows))) {
+    nk <- rm_rows$new_key[j]
+    in_repl <- match(nk, vapply(names(replacements), function(r)
+      bib_part_keys(replacements[[r]]), character(1)))
+    if (!is.na(in_repl)) {
+      r <- names(replacements)[in_repl]
+      replacements[[r]] <- add_preprint_doi(replacements[[r]], rm_rows$preprint_doi[j])
+    } else {
+      entry <- superseded[[nk]] %||% bib$raw[match(nk, bib$key)]
+      superseded[[nk]] <- add_preprint_doi(entry, rm_rows$preprint_doi[j])
+    }
+  }
+  superseded <- superseded[vapply(names(superseded), function(nk)
+    superseded[[nk]] != bib$raw[match(nk, bib$key)], logical(1))]
+
   # ---- Cache fields for entries that are otherwise left as they are ----------
   cache_updates <- character()
   if (record_checks) {
@@ -720,6 +744,12 @@ replace_published_preprints <- function(bib_path, mailto = NULL, keep_key = TRUE
       if (k %in% kept)           entry <- set_bib_field(entry, CHECKED_FIELD, format(today))
       cache_updates[[k]] <- entry
     }
+  }
+  for (nk in names(superseded)) {
+    entry <- if (nk %in% names(cache_updates)) cache_updates[[nk]] else
+      bib$raw[match(nk, bib$key)]
+    cache_updates[[nk]] <- add_preprint_doi(
+      entry, split_doi_list(extract_bib_field(superseded[[nk]], PREPRINT_FIELD)))
   }
   log_msg("Plan: ", sum(plan$action == "replace"), " to replace, ",
       length(remove_keys), " to remove, ", sum(plan$action == "keep"), " kept; ",

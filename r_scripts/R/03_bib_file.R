@@ -55,8 +55,55 @@ extract_bib_field <- function(entry, field) {
 }
 
 # Names of the cache fields written to the .bib (see the header)
-TYPE_FIELD    <- "orcidsync-type"
-CHECKED_FIELD <- "orcidsync-checked"
+TYPE_FIELD     <- "orcidsync-type"
+CHECKED_FIELD  <- "orcidsync-checked"
+# On a published entry: the DOI(s) of the preprint(s) it replaced, separated by
+# "; ", so that the preprint, still listed on ORCID, is not added back.
+PREPRINT_FIELD <- "orcidsync-preprint"
+
+#' Record a preprint DOI in a published entry
+#'
+#' Adds `doi` to the entry's `orcidsync-preprint` field (see `PREPRINT_FIELD`),
+#' keeping any DOIs already recorded there.
+#'
+#' @param entry Character scalar: the full text of one BibTeX entry (trimmed).
+#' @param doi Normalised preprint DOI(s); `NA` values are ignored.
+#' @return The modified entry text (unchanged if there is nothing to add).
+#' @examples
+#' add_preprint_doi("@article{k,\n  year = {2020}\n}", "10.1101/2020.01.01.123456")
+add_preprint_doi <- function(entry, doi) {
+  old <- split_doi_list(extract_bib_field(entry, PREPRINT_FIELD))
+  new <- unique(c(old, stats::na.omit(doi)))
+  if (length(new) == length(old)) return(entry)
+  set_bib_field(entry, PREPRINT_FIELD, paste(new, collapse = "; "))
+}
+
+#' Split a "; "-separated list of DOIs
+#'
+#' @param x Character scalar (or `NA`).
+#' @return Character vector of normalised DOIs (empty if none).
+#' @examples
+#' split_doi_list("10.1101/123456; 10.31223/x5abc")
+split_doi_list <- function(x) {
+  if (length(x) == 0L || is.na(x)) return(character())
+  d <- normalize_doi(strsplit(x, ";", fixed = TRUE)[[1]])
+  d[!is.na(d)]
+}
+
+#' Preprint DOIs already replaced by a published entry in the bib
+#'
+#' @param bib Output of [read_bib_entries()].
+#' @return A data frame with columns `doi` (preprint DOI) and `key` (the
+#'   published entry that replaced it).
+#' @examples
+#' \dontrun{
+#' superseded_preprints(read_bib_entries("andrea_manica_pubs.bib"))
+#' }
+superseded_preprints <- function(bib) {
+  dois <- lapply(bib$preprint_dois, split_doi_list)
+  data.frame(doi = unlist(dois, use.names = FALSE),
+             key = rep(bib$key, lengths(dois)), stringsAsFactors = FALSE)
+}
 
 #' Set one field in the text of a single BibTeX entry
 #'
@@ -122,7 +169,8 @@ bib_part_keys <- function(parts) {
 #'   `doi` (normalised, `NA` if absent), `title` (raw), `title_norm`
 #'   (normalised for comparison), `year` (integer, `NA` if absent), `cr_type`
 #'   and `checked` (the cached `orcidsync-type` and `orcidsync-checked` values,
-#'   `NA` if absent; `checked` is a Date) and `raw` (the entry's original text,
+#'   `NA` if absent; `checked` is a Date), `preprint_dois` (the
+#'   `orcidsync-preprint` field, `NA` if absent) and `raw` (the entry's original text,
 #'   kept so entries can be written back verbatim).
 #' @examples
 #' \dontrun{
@@ -156,10 +204,12 @@ read_bib_entries <- function(bib_path) {
                            USE.NAMES = FALSE))
   checked <- as.Date(vapply(parts, extract_bib_field, character(1), field = CHECKED_FIELD,
                             USE.NAMES = FALSE), format = "%Y-%m-%d")
+  preprint_dois <- vapply(parts, extract_bib_field, character(1), field = PREPRINT_FIELD,
+                          USE.NAMES = FALSE)
 
   data.frame(key = key, type = type, doi = doi, title = title,
              title_norm = normalize_title(title), year = year,
-             cr_type = cr_type, checked = checked,
+             cr_type = cr_type, checked = checked, preprint_dois = preprint_dois,
              raw = trimws(parts), stringsAsFactors = FALSE)
 }
 

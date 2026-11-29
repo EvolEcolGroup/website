@@ -34,7 +34,8 @@ best_title_match <- function(title_norm, ref_titles_norm, ref_keys) {
 #' Status values:
 #' \itemize{
 #'   \item `in_bib`: a DOI of the work (or of a sibling version in the same ORCID
-#'     group) is already in the .bib file.
+#'     group) is already in the .bib file, or is the DOI of a preprint that a
+#'     published entry replaced (its `orcidsync-preprint` field).
 #'   \item `possible_duplicate`: no DOI match, but the title is nearly identical
 #'     (>= `title_threshold`) to an entry already in the .bib file. This catches
 #'     entries without a DOI, and entries stored under a different DOI (e.g. the
@@ -55,12 +56,17 @@ classify_orcid_works <- function(orcid_works, bib, title_threshold = 0.9) {
                  title_similarity = numeric(), stringsAsFactors = FALSE))
   }
 
-  # (a) DOI-based match; a work counts as present if ANY of its DOIs is in the bib
-  doi_hit    <- !is.na(orcid_works$doi) & orcid_works$doi %in% stats::na.omit(bib$doi)
+  # (a) DOI-based match; a work counts as present if ANY of its DOIs is in the
+  #     bib, either as an entry's DOI or as the DOI of a preprint that an entry
+  #     replaced (orcidsync-preprint): ORCID keeps listing such preprints
+  sup        <- superseded_preprints(bib)
+  known_doi  <- c(bib$doi, sup$doi)
+  known_key  <- c(bib$key, sup$key)
+  doi_hit    <- !is.na(orcid_works$doi) & orcid_works$doi %in% stats::na.omit(known_doi)
   group_hit  <- as.logical(stats::ave(doi_hit, orcid_works$group_id, FUN = any))
 
   matched_key <- rep(NA_character_, n)
-  matched_key[doi_hit] <- bib$key[match(orcid_works$doi[doi_hit], bib$doi)]
+  matched_key[doi_hit] <- known_key[match(orcid_works$doi[doi_hit], known_doi)]
 
   # (b) Title-based match, only for works not already matched by DOI
   title_norm <- normalize_title(orcid_works$title)
