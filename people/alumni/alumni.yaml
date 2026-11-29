@@ -320,6 +320,13 @@
   group_start: "2022"
   papers_name: "TM Khan"
 
+- title: "Nile Stephenson"
+  subtitle: "PhD student (cosupervised with the Deep Time Group)"
+  destination: "Junior Research Fellow in Cambridge, UK"
+  sortby: "Stephenson Nile"
+  group_start: "2021"
+  papers_name: "NP Stephenson"
+
 # - title: "Name Surname"
 #  subtitle: "Postdoc"
 #  sortby: "Surname name"
