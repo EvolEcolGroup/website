@@ -2,15 +2,15 @@ on:
   push:
     branches:
       - main
-  schedule: # this will automatically run once a month on main
+  schedule: # this will automatically run once a week (Sundays) on main
     - cron: "0 0 * * 0"
 
 name: Render and Publish
 
-# you need these permissions to publish to GitHub pages
-#  permissions: 
-#      contents: write
-#      pages: write
+# contents: write lets the workflow push the site to gh-pages, and the
+# publication list updated from ORCID back to main (see the last step)
+permissions:
+  contents: write
 
 jobs:
   build-deploy:
@@ -57,3 +57,21 @@ jobs:
          target: gh-pages
         env:
          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # this secret is always available for github actions
+
+      # Rendering papers.qmd updates the publication list from ORCID and the
+      # list of group members; save them to main, so that the repository holds
+      # the latest version (for the CV, and so that the next build does not
+      # look up the same publications again). Pushes made with GITHUB_TOKEN
+      # do not start this workflow again.
+      - name: Commit the updated publication list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add papers/andrea_manica_pubs.bib papers/people_metadata.csv
+          if git diff --cached --quiet; then
+            echo "Publication list unchanged"
+          else
+            git commit -m "Update publication list from ORCID"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

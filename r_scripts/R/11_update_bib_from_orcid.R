@@ -33,13 +33,18 @@
 #' only shows a short summary.
 #'
 #' Speed-up: results that never (or rarely) change are cached in the .bib
-#' itself, in two extra fields that BibTeX/biblatex ignore. `orcidsync-type`
+#' itself, in extra fields that BibTeX/biblatex ignore. `orcidsync-type`
 #' is the Crossref type of the entry's DOI (permanent, so looked up once).
 #' `orcidsync-checked`, on preprints still unpublished, is the last date
 #' Crossref and the preprint servers were asked; those checks are repeated only
 #' after `recheck_days`. ORCID is downloaded and matched on every run. To force
 #' a full re-check, delete the fields or set `recheck_days = 0`. If you change
 #' an entry's DOI by hand, delete its `orcidsync-type`.
+#'
+#' When a preprint is replaced by (or merged into) its published version, its
+#' DOI is kept in the published entry's `orcidsync-preprint` field. ORCID
+#' usually keeps listing the preprint as a separate work; without this record
+#' it would be added back as a new publication. Do not delete this field.
 #'
 #' @param bib_path Path to the .bib file to update.
 #' @param orcid ORCID iD, e.g. `"0000-0003-1895-450X"`.
