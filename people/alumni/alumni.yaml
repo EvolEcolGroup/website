@@ -327,6 +327,14 @@
   group_start: "2021"
   papers_name: "NP Stephenson"
 
+- title: "Shujie Chang"
+  subtitle: "Master student (cosupervised)"
+  destination: ""
+  sortby: "Chang Shujie"
+  group_start: "2024"
+  papers_end: "2026"
+  papers_name: "S Chang"
+
 # - title: "Name Surname"
 #  subtitle: "Postdoc"
 #  sortby: "Surname name"
